@@ -28,12 +28,15 @@ interface StoreState {
   deleteProduct: (id: string) => void;
   toggleStock: (id: string) => void;
   toast: (text: string, kind?: Toast["kind"]) => void;
+  logo: string | null;
+  setLogo: (dataUrl: string | null) => void;
 }
 
 const Ctx = createContext<StoreState | null>(null);
 
 const LS_CUSTOM = "voltix_custom_products_v1";
 const LS_CART = "voltix_cart_v1";
+const LS_LOGO = "voltix_logo_v1";
 
 function loadJSON<T>(key: string, fallback: T): T {
   try {
@@ -51,6 +54,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [view, setView] = useState<"store" | "admin">("store");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [logo, setLogoState] = useState<string | null>(() => {
+    try { return localStorage.getItem(LS_LOGO); } catch { return null; }
+  });
   const toastId = useRef(0);
 
   const products = useMemo(() => [...customProducts, ...SEED_PRODUCTS], [customProducts]);
@@ -128,6 +134,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCustomProducts((c) => c.map((x) => (x.id === id ? { ...x, stock: x.stock > 0 ? 0 : 25 } : x)));
   }, []);
 
+  const setLogo = useCallback((dataUrl: string | null) => {
+    try {
+      if (dataUrl) localStorage.setItem(LS_LOGO, dataUrl);
+      else localStorage.removeItem(LS_LOGO);
+      setLogoState(dataUrl);
+    } catch {
+      toast("No se pudo guardar: el logo supera el espacio del navegador. Probá un PNG más liviano o un SVG.", "info");
+    }
+  }, [toast]);
+
   const cartCount = useMemo(() => cart.reduce((a, i) => a + i.qty, 0), [cart]);
   const cartTotal = useMemo(
     () => cart.reduce((a, i) => a + i.qty * (products.find((p) => p.id === i.id)?.price ?? 0), 0),
@@ -138,7 +154,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     products, customProducts, cart, cartOpen, toasts, view, activeProduct,
     setView, openProduct, closeProduct, openProductBySlug, setCartOpen,
     addToCart, setQty, removeFromCart, cartCount, cartTotal,
-    publishProduct, deleteProduct, toggleStock, toast,
+    publishProduct, deleteProduct, toggleStock, toast, logo, setLogo,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

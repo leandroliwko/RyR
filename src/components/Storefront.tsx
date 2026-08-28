@@ -7,7 +7,7 @@ import { useStore } from "../store";
 import { Rv, useCycler } from "../hooks";
 import {
   Bolt, IcArrow, IcCart, IcGrid, IcSearch, IcSparkles, IcStar, IcChevron, IcImage,
-  CATEGORY_ICON,
+  CATEGORY_ICON, LogoMark,
 } from "./Icons";
 
 /* ================= HEADER ================= */
@@ -18,13 +18,7 @@ export function Header() {
       <div className="mx-auto max-w-7xl px-4 mt-3">
         <div className="glass-deep rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5 group" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-            <span className="relative grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-ember-400 to-ember-600 text-night-900 shadow-[0_0_24px_rgba(255,107,0,0.45)] group-hover:shadow-[0_0_36px_rgba(255,107,0,0.7)] transition-shadow">
-              <Bolt className="w-6 h-6" />
-            </span>
-            <span className="font-display font-700 text-lg tracking-tight leading-none">
-              VOLT<span className="text-ember-400">IX</span>
-              <span className="block text-[10px] font-body font-500 tracking-[0.28em] text-mist-500 uppercase">Electrodomésticos</span>
-            </span>
+            <LogoMark />
           </a>
 
           <nav className="hidden lg:flex items-center gap-1 text-sm font-500">
@@ -522,8 +516,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-ember-400 to-ember-600 text-night-900"><Bolt className="w-6 h-6" /></span>
-            <span className="font-display font-700 text-lg">VOLT<span className="text-ember-400">IX</span></span>
+            <LogoMark />
           </div>
           <p className="mt-4 text-sm text-mist-500 max-w-xs leading-relaxed">
             Electrodomésticos con fichas inteligentes: la IA describe, busca las fotos y vos solo hacés clic.

@@ -1,4 +1,6 @@
 /* Iconografía propia de VOLTIX — SVG inline, trazo 1.8 */
+import { useStore } from "../store";
+
 type P = { className?: string };
 const S = ({ className = "w-5 h-5", children, viewBox = "0 0 24 24" }: P & { children: React.ReactNode; viewBox?: string }) => (
   <svg className={className} viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -129,3 +131,24 @@ export const IcPlus = ({ className }: P) => (
 export const IcMinus = ({ className }: P) => (
   <S className={className}><path d="M5 12h14" /></S>
 );
+
+/* ---- Identidad: muestra el logo cargado en cPanel o el lockup VOLTIX ---- */
+export function LogoMark({ compact = false, imgClass = "h-10" }: { compact?: boolean; imgClass?: string }) {
+  const { logo } = useStore();
+  if (logo) {
+    return <img src={logo} alt="VOLTIX" className={`w-auto object-contain select-none drop-shadow-[0_0_18px_rgba(255,107,0,0.25)] ${imgClass}`} />;
+  }
+  return (
+    <>
+      <span className={`grid place-items-center rounded-xl bg-gradient-to-br from-ember-400 to-ember-600 text-night-900 shadow-[0_0_24px_rgba(255,107,0,0.45)] ${compact ? "w-9 h-9" : "w-10 h-10"}`}>
+        <Bolt className={compact ? "w-5 h-5" : "w-6 h-6"} />
+      </span>
+      <span className={`font-display font-700 leading-none tracking-tight ${compact ? "text-sm" : "text-lg"}`}>
+        VOLT<span className="text-ember-400">IX</span>
+        {!compact && (
+          <span className="block text-[10px] font-body font-500 tracking-[0.28em] text-mist-500 uppercase">Electrodomésticos</span>
+        )}
+      </span>
+    </>
+  );
+}

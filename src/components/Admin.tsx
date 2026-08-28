@@ -4,8 +4,8 @@ import {
 } from "../data";
 import { useStore } from "../store";
 import {
-  Bolt, IcArrow, IcBox, IcCheck, IcGear, IcGrid, IcImage, IcPlus, IcSparkles,
-  IcTrash, IcUpload, IcEye, IcClose, CATEGORY_ICON,
+  IcArrow, IcBox, IcCheck, IcGear, IcGrid, IcImage, IcPlus, IcSparkles,
+  IcTrash, IcUpload, IcEye, IcClose, CATEGORY_ICON, LogoMark,
 } from "./Icons";
 
 type Tab = "dash" | "upload" | "products" | "taxonomy" | "settings";
@@ -35,13 +35,10 @@ export function Admin() {
       <header className="relative z-10 border-b border-volt-400/10 bg-night-900/80 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-ember-400 to-ember-600 text-night-900"><Bolt className="w-5 h-5" /></span>
-            <div className="leading-tight">
-              <p className="font-display font-700 text-sm">VOLT<span className="text-ember-400">IX</span> · Control Panel</p>
-              <p className="text-[10px] text-mist-500 uppercase tracking-[0.25em] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-volt-300 animate-pulse" /> cPanel v2.4 · en línea
-              </p>
-            </div>
+            <LogoMark compact />
+            <p className="text-[10px] text-mist-500 uppercase tracking-[0.25em] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-volt-300 animate-pulse" /> cPanel v2.4 · en línea
+            </p>
           </div>
           <button onClick={() => setView("store")}
             className="btn-volt rounded-full px-5 py-2.5 text-sm font-600 inline-flex items-center gap-2 cursor-pointer">
@@ -603,12 +600,15 @@ function Taxonomy() {
 
 /* ================= AJUSTES ================= */
 function Settings() {
-  const { toast } = useStore();
+  const { toast, logo, setLogo } = useStore();
   const [opts, setOpts] = useState({
     autoDesc: true, autoPhotos: true, autoPublish: false, compress: true,
   });
   const [apiKey, setApiKey] = useState("vx_live_9f3k········");
   const [showKey, setShowKey] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [drag, setDrag] = useState(false);
+  const [logoErr, setLogoErr] = useState("");
 
   const labels: Record<keyof typeof opts, [string, string]> = {
     autoDesc: ["Descripción automática con IA", "Genera el texto comercial apenas se reconoce el producto"],
@@ -617,11 +617,93 @@ function Settings() {
     compress: ["Comprimir imágenes", "Optimiza peso manteniendo calidad 1024px"],
   };
 
+  const onLogoFile = (f: File | undefined | null) => {
+    setLogoErr("");
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setLogoErr("Ese archivo no es una imagen. Usá PNG, SVG, JPG o WebP.");
+      return;
+    }
+    if (f.size > 1.5 * 1024 * 1024) {
+      setLogoErr("Supera 1,5 MB. Exportalo más liviano o usá SVG (recomendado).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setLogo(String(reader.result));
+      toast("Logotipo guardado: ya se ve en la tienda y en el panel", "ai");
+    };
+    reader.readAsDataURL(f);
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <p className="text-xs font-700 tracking-[0.3em] uppercase text-ember-400">Configuración</p>
         <h1 className="mt-2 font-display font-900 text-2xl sm:text-3xl">Ajustes del panel</h1>
+      </div>
+
+      {/* ---------- logotipo ---------- */}
+      <div className="glass rounded-2xl p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="font-display font-700 text-lg flex items-center gap-2.5">
+              <span className="grid place-items-center w-9 h-9 rounded-xl bg-ember-500/15 text-ember-300"><IcImage className="w-5 h-5" /></span>
+              Logotipo de la tienda
+            </p>
+            <p className="mt-1.5 text-sm text-mist-500 max-w-md">
+              Reemplaza el isotipo VOLTIX en el encabezado, el pie de página y este panel. PNG o SVG con fondo transparente rinde mejor.
+            </p>
+          </div>
+          {logo && (
+            <button onClick={() => { setLogo(null); toast("Logo restaurado al isotipo VOLTIX", "info"); }}
+              className="btn-volt rounded-full px-4 py-2 text-xs font-600 inline-flex items-center gap-1.5 cursor-pointer">
+              <IcTrash className="w-3.5 h-3.5" /> Quitar y usar el original
+            </button>
+          )}
+        </div>
+
+        {!logo ? (
+          <>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden"
+              onChange={(e) => { onLogoFile(e.target.files?.[0]); e.target.value = ""; }} />
+            <button
+              onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setDrag(false); onLogoFile(e.dataTransfer.files?.[0]); }}
+              className={`mt-5 w-full rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-all cursor-pointer ${drag ? "border-ember-400 bg-ember-500/10 shadow-[0_0_40px_rgba(255,107,0,0.2)]" : "border-volt-400/25 bg-night-800/40 hover:border-volt-400/50 hover:bg-night-700/40"}`}
+              aria-label="Subir logotipo">
+              <span className={`mx-auto grid place-items-center w-14 h-14 rounded-2xl glass-chip transition-transform ${drag ? "text-ember-300 scale-110" : "text-volt-300"}`}>
+                <IcUpload className="w-7 h-7" />
+              </span>
+              <p className="mt-4 font-700">{drag ? "Soltalo acá ⚡" : "Arrastrá tu logo acá"}</p>
+              <p className="mt-1 text-sm text-mist-500">o hacé clic para elegirlo desde tu equipo</p>
+              <p className="mt-3 text-[11px] uppercase tracking-widest text-mist-500">PNG · SVG · JPG · WebP — máx. 1,5 MB</p>
+            </button>
+            {logoErr && <p className="mt-3 text-sm text-ember-300 font-600 anim-popin">⚠ {logoErr}</p>}
+          </>
+        ) : (
+          <div className="mt-5 grid sm:grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-night-950/80 border border-volt-400/15 p-6 flex flex-col items-center justify-center min-h-36">
+              <img src={logo} alt="Logo actual" className="h-14 w-auto object-contain anim-popin" />
+              <p className="mt-3 text-[11px] uppercase tracking-widest text-mist-500">Sobre fondo oscuro</p>
+            </div>
+            <div className="rounded-2xl bg-mist-100 p-6 flex flex-col items-center justify-center min-h-36">
+              <img src={logo} alt="Logo actual" className="h-14 w-auto object-contain anim-popin" />
+              <p className="mt-3 text-[11px] uppercase tracking-widest text-night-600">Sobre fondo claro</p>
+            </div>
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+              <button onClick={() => fileRef.current?.click()}
+                className="btn-ember rounded-full px-5 py-2.5 text-sm font-600 inline-flex items-center gap-2 cursor-pointer">
+                <IcUpload className="w-4 h-4" /> Reemplazar logo
+              </button>
+              <p className="text-xs text-mist-500">Se guarda en este navegador y se aplica al instante.</p>
+              <input ref={fileRef} type="file" accept="image/*" className="hidden"
+                onChange={(e) => { onLogoFile(e.target.files?.[0]); e.target.value = ""; }} />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="glass rounded-2xl divide-y divide-volt-400/10">
