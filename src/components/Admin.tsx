@@ -392,7 +392,7 @@ function UploadAI() {
 
 /* ================= DASHBOARD ================= */
 function Dashboard() {
-  const { products, customProducts } = useStore();
+  const { products, customProducts, apiStatus, apiInfo } = useStore();
 
   const stats = useMemo(() => {
     const stockValue = products.reduce((a, p) => a + p.price * p.stock, 0);
@@ -407,9 +407,20 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-700 tracking-[0.3em] uppercase text-ember-400">Dashboard</p>
-        <h1 className="mt-2 font-display font-900 text-2xl sm:text-3xl">Estado de la tienda</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-700 tracking-[0.3em] uppercase text-ember-400">Dashboard</p>
+          <h1 className="mt-2 font-display font-900 text-2xl sm:text-3xl">Estado de la tienda</h1>
+        </div>
+        <div className={`glass-chip rounded-full pl-3 pr-4 py-2.5 flex items-center gap-2.5 text-xs font-600 ${apiStatus === "online" ? "text-volt-300" : apiStatus === "offline" ? "text-ember-300" : "text-mist-300"}`}>
+          <span className={`relative flex w-2.5 h-2.5`}>
+            {apiStatus !== "offline" && <span className={`absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping ${apiStatus === "online" ? "bg-volt-300" : "bg-mist-500"}`} />}
+            <span className={`relative inline-flex w-2.5 h-2.5 rounded-full ${apiStatus === "online" ? "bg-volt-300" : apiStatus === "offline" ? "bg-ember-400" : "bg-mist-500 animate-pulse"}`} />
+          </span>
+          {apiStatus === "online" && <>MySQL en línea · {apiInfo?.db} · {apiInfo?.productos} fichas en la base</>}
+          {apiStatus === "offline" && <>Modo local — API sin conexión (ver Ajustes)</>}
+          {apiStatus === "checking" && <>Conectando con la base…</>}
+        </div>
       </div>
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -499,7 +510,7 @@ function ProductsTable() {
           </thead>
           <tbody>
             {products.map((p) => {
-              const editable = customIds.has(p.id);
+              const editable = customIds.has(p.id) || p.remoteId != null;
               return (
                 <tr key={p.id} className="border-b border-volt-400/5 hover:bg-volt-500/8 transition-colors">
                   <td className="px-5 py-3.5">
@@ -510,7 +521,8 @@ function ProductsTable() {
                         <p className="text-[11px] text-mist-500">
                           {p.brand}
                           {p.aiGenerated && <span className="ml-2 text-ember-300">· ficha IA</span>}
-                          {!editable && <span className="ml-2">· catálogo base</span>}
+                          {p.synced && <span className="ml-2 text-volt-300">· en MySQL</span>}
+                          {!editable && !p.synced && <span className="ml-2">· catálogo base</span>}
                         </p>
                       </div>
                     </div>
@@ -600,7 +612,7 @@ function Taxonomy() {
 
 /* ================= AJUSTES ================= */
 function Settings() {
-  const { toast, logo, setLogo } = useStore();
+  const { toast, logo, setLogo, apiStatus, apiInfo } = useStore();
   const [opts, setOpts] = useState({
     autoDesc: true, autoPhotos: true, autoPublish: false, compress: true,
   });
@@ -702,6 +714,53 @@ function Settings() {
               <input ref={fileRef} type="file" accept="image/*" className="hidden"
                 onChange={(e) => { onLogoFile(e.target.files?.[0]); e.target.value = ""; }} />
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* ---------- conexión MySQL ---------- */}
+      <div className="glass rounded-2xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-display font-700 text-lg flex items-center gap-2.5">
+            <span className={`grid place-items-center w-9 h-9 rounded-xl ${apiStatus === "offline" ? "bg-ember-500/15 text-ember-300" : "bg-volt-500/25 text-volt-300"}`}><IcGrid className="w-5 h-5" /></span>
+            Conexión MySQL · ryr.page.gd
+          </p>
+          <span className={`rounded-full px-3.5 py-1.5 text-[11px] font-700 uppercase tracking-widest ${apiStatus === "online" ? "bg-volt-500/25 text-volt-300 border border-volt-400/40" : apiStatus === "offline" ? "bg-ember-500/15 text-ember-300 border border-ember-400/40" : "glass-chip text-mist-300"}`}>
+            {apiStatus === "online" ? "● En línea" : apiStatus === "offline" ? "● Sin conexión" : "● Probando…"}
+          </span>
+        </div>
+
+        {apiStatus === "online" && apiInfo && (
+          <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 anim-slideup">
+            {[
+              ["Servidor", apiInfo.host || "sql210.infinityfree.com"],
+              ["Base de datos", apiInfo.db || "—"],
+              ["Motor", (apiInfo.motor ?? "MySQL").split(",")[0]],
+              ["Fichas en la base", String(apiInfo.productos)],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl bg-night-800/50 border border-volt-400/12 px-4 py-3">
+                <p className="text-[10px] uppercase tracking-widest text-mist-500">{k}</p>
+                <p className="mt-1 text-sm font-600 text-mist-100 truncate" title={v}>{v}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {apiStatus === "checking" && (
+          <div className="mt-4 space-y-2.5">
+            {[80, 62, 70].map((w, i) => <div key={i} className="shimmer h-9 rounded-xl" style={{ width: `${w}%` }} />)}
+          </div>
+        )}
+
+        {apiStatus === "offline" && (
+          <div className="mt-4 rounded-xl bg-night-800/50 border border-ember-400/25 px-5 py-4">
+            <p className="text-sm font-600 text-ember-300">La tienda funciona en modo local: los cambios se guardan solo en este navegador.</p>
+            <ol className="mt-3 space-y-1.5 text-[13px] text-mist-300 list-decimal list-inside">
+              <li>En InfinityFree, creá la base <span className="font-mono text-volt-300">if0_41189018_voltix</span> e importá <span className="font-mono text-volt-300">database.sql</span> desde phpMyAdmin.</li>
+              <li>Subí por FTP el contenido de <span className="font-mono text-volt-300">dist/</span> (incluye la carpeta <span className="font-mono text-volt-300">api/</span>) a <span className="font-mono text-volt-300">htdocs/</span>.</li>
+              <li>Verificá <span className="font-mono text-volt-300">ryr.page.gd/api/ping.php</span> → debe responder <span className="font-mono text-volt-300">"ok": true</span>.</li>
+            </ol>
+            <p className="mt-3 text-[11px] text-mist-500">Credenciales configuradas en <span className="font-mono">api/config.php</span> (solo servidor). Guía completa en DEPLOY.md.</p>
           </div>
         )}
       </div>

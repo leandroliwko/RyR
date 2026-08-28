@@ -42,6 +42,8 @@ export interface Product {
   isNew?: boolean;
   featured?: boolean;
   publishedAt: number;
+  remoteId?: number; // id en MySQL (sincronizado vía api/productos.php)
+  synced?: boolean;
 }
 
 export interface Review {
