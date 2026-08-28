@@ -12,7 +12,22 @@ Las credenciales viven solo en PHP (servidor), nunca en el código que ve el nav
    subir `dist/database.sql` → continuar.
    Esto crea las tablas `categorias`, `marcas`, `productos` y `galeria` (+ semillas).
 
-## 2. Subir el sitio por FTP
+## 2. Subir el sitio — Opción A: un doble clic (Windows)
+1. Descargá/copiá este proyecto a tu PC (necesitás `subir-ftp.bat`, `ftp-subir.txt` y la carpeta `dist/` juntas).
+2. Doble clic en **`subir-ftp.bat`** → usa el cliente FTP de Windows, sube todo y muestra el resultado.
+3. Si Windows Defender pregunta, permití la conexión saliente de `ftp.exe`.
+4. ⚠️ Al terminar, **borrá `ftp-subir.txt`** (contiene tu contraseña) o cambiá la contraseña en InfinityFree.
+
+Notas del script:
+- `cd htdocs` falla sin consecuencias si ya estás dentro (InfinityFree abre directo ahí).
+- Borra `index2.html` (la página de ejemplo de InfinityFree); si no existe, el error se ignora.
+- Si tu firewall bloquea el modo activo, usá la Opción B.
+
+## 2b. Opción B: sin instalar nada (recomendada si A falla)
+- **File Manager del panel**: InfinityFree → Control Panel → File Manager → entrar a `htdocs/` → Upload → subir `index.html`, `database.sql` y las carpetas `assets/` y `api/` (todas desde dentro de `dist/`).
+- **FileZilla**: Host `ftpupload.net`, usuario `if0_41189018`, puerto 21 → arrastrar el contenido de `dist/` al directorio remoto.
+
+## 2c. Opción C: FTP clásico (FileZilla, Cyberduck, etc.)
 - Cliente: FileZilla (o el File Manager del panel).
 - Servidor `ftpupload.net` · usuario `if0_41189018` · puerto 21.
 - Subir **todo el contenido de la carpeta `dist/`** dentro de `htdocs/`:

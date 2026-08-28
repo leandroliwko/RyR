@@ -1,0 +1,17 @@
+open ftpupload.net 21
+user if0_41189018 carlitosbala86
+binary
+prompt
+cd htdocs
+delete index2.html
+mput dist\index.html
+mkdir assets
+cd assets
+mput dist\assets\*
+cd ..
+mkdir api
+cd api
+mput dist\api\*
+cd ..
+mput dist\database.sql
+bye
